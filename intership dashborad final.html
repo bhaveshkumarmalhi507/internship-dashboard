@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+
+<title>Internship Program Dashboard</title>
+<style>
+:root{
+  --bg:#f0f2f5;
+  --card:#ffffff;
+  --muted:#6b7280;
+  --text:#0f1724;
+  --accent:#10b981;
+  --accent-2:#3b82f6;
+  --radius:12px;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+}
+
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  display:flex;
+}
+
+/* Header */
+header{
+  width:100%;
+  height:60px;
+  background:#1f2937; /* Darker header for contrast */
+  color:white;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 24px;
+  position:fixed;
+  top:0;left:0;
+  z-index:200;
+}
+header h1{font-size:18px;font-weight:700;margin:0}
+header .header-actions{display:flex;align-items:center;gap:20px}
+header .header-actions span{cursor:pointer;font-size:22px;}
+header img{width:34px;height:34px;border-radius:50%;object-fit:cover;}
+
+/* Sidebar */
+.sidebar{
+  width:200px;
+  background:var(--card);
+  height:calc(100vh - 60px);
+  padding:20px;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  box-shadow:2px 0 6px rgba(0,0,0,0.08);
+  position:fixed;
+  top:60px;
+  overflow-y:auto;
+  transition:0.3s;
+}
+.sidebar h2{margin-bottom:12px;color:var(--accent-2);}
+
+/* Scrollbar styling */
+.sidebar::-webkit-scrollbar{width:6px;}
+.sidebar::-webkit-scrollbar-thumb{background:rgba(0,0,0,0.15);border-radius:3px;}
+.sidebar::-webkit-scrollbar-track{background:transparent;}
+
+.menu-item{
+  padding:10px 12px;
+  border-radius:8px;
+  cursor:pointer;
+  font-weight:500;
+  color:var(--text);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  transition:0.2s;
+}
+.menu-item:hover{
+  background:var(--accent-2);
+  color:white;
+}
+
+.submenu{
+  max-height:0;
+  overflow:hidden;
+  transition:max-height 0.3s ease;
+  padding-left:20px;
+}
+.toggle-submenu.open + .submenu{
+  max-height:500px;
+}
+.toggle-submenu .arrow{
+  transition: transform 0.3s;
+}
+.toggle-submenu.open .arrow{
+  transform:rotate(180deg);
+}
+
+/* Sidebar collapse */
+.sidebar.collapsed{width:70px;}
+.sidebar.collapsed h2,
+.sidebar.collapsed .menu-item{opacity:0;pointer-events:none;}
+.sidebar.collapsed .submenu{max-height:0 !important;}
+.wrap.collapsed{margin-left:90px;}
+
+/* Main wrap */
+.wrap{
+  max-width:1200px;
+  margin-left:240px;
+  padding:20px;
+  flex:1;
+  margin-top:70px;
+  transition:0.3s;
+}
+
+/* User card */
+.user-card{
+  background:var(--card);
+  border-radius:12px;
+  box-shadow:0 6px 18px rgba(0,0,0,0.06);
+  padding:20px;
+  text-align:center;
+  margin-bottom:20px;
+}
+.user-card .name{font-weight:700;font-size:20px;}
+.user-card .internship{font-weight:500;color:var(--accent-2);font-size:16px;margin-top:4px;}
+.user-card .tagline{color:var(--muted);font-size:14px;margin-top:6px;}
+
+/* Grid layout */
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px;margin-top:18px}
+.card{
+  background:var(--card);
+  padding:16px;
+  border-radius:12px;
+  box-shadow:0 6px 18px rgba(0,0,0,0.06);
+}
+
+/* Column spans */
+.col-4{grid-column:span 4}
+.col-8{grid-column:span 8}
+
+/* Bars & Donut */
+.bars{display:flex;align-items:flex-end;gap:10px;height:120px;padding-top:10px}
+.bars .bar{
+  width:24px;
+  border-radius:6px;
+  background:linear-gradient(180deg,var(--accent-2),#60a5fa);
+  display:flex;
+  align-items:flex-end;
+  justify-content:center;
+  color:white;
+  font-size:12px;
+}
+.donut{
+  width:100px;height:100px;
+  border-radius:50%;
+  display:grid;place-items:center;
+  background:conic-gradient(var(--accent) 0 var(--p,0%), #e6eef8 0 100%);
+  color:white;font-weight:700;
+}
+
+/* Tables */
+table{width:100%;border-collapse:collapse}
+th,td{padding:10px;text-align:left;border-bottom:1px solid #e5e7eb}
+th{font-size:13px;color:var(--muted)}
+
+/* Dark mode */
+.dark-mode{
+  --bg:#18191a;
+  --card:#242526;
+  --text:#f0f0f0;
+}
+.dark-mode .card{background:#242526;color:white;}
+.dark-mode .sidebar{background:#242526;}
+.dark-mode .sidebar h2{color:#3b82f6;}
+.dark-mode .menu-item:hover{background:#10b981;}
+</style>
+</head>
+<body>
+
+<header>
+  <span id="toggleSidebar" class="material-icons" style="cursor:pointer;">menu</span>
+  <h1>Internship Dashboard</h1>
+  <div class="header-actions">
+    <span class="material-icons">search</span>
+    <span id="toggleTheme" class="material-icons">dark_mode</span>
+    <img src="https://i.pravatar.cc/100" alt="User">
+  </div>
+</header>
+
+<aside class="sidebar" id="sidebar">
+  <h2>Company</h2>
+
+  <!-- Profile submenu -->
+  <div class="menu-item toggle-submenu">
+    <span class="material-icons">person</span> Profile
+    <span class="arrow material-icons">expand_more</span>
+  </div>
+  <div class="submenu">
+    <div class="menu-item">Overview</div>
+    <div class="menu-item">Public Profile</div>
+    <div class="menu-item">Account Settings</div>
+  </div>
+
+  <!-- Internship submenu -->
+  <div class="menu-item toggle-submenu">
+    <span class="material-icons">work</span> Internship
+    <span class="arrow material-icons">expand_more</span>
+  </div>
+  <div class="submenu">
+    <div class="menu-item">Task Portal</div>
+    <div class="menu-item">Certificate</div>
+  </div>
+
+  <!-- Mock Interview submenu -->
+  <div class="menu-item toggle-submenu">
+    <span class="material-icons">question_answer</span> Mock Interview
+    <span class="arrow material-icons">expand_more</span>
+  </div>
+  <div class="submenu">
+    <div class="menu-item">Hackathon</div>
+    <div class="menu-item">Interview</div>
+    <div class="menu-item">Quiz</div>
+    <div class="menu-item">Review</div>
+  </div>
+
+  <!-- Job Portal submenu -->
+  <div class="menu-item toggle-submenu">
+    <span class="material-icons">business_center</span> Job Portal
+    <span class="arrow material-icons">expand_more</span>
+  </div>
+  <div class="submenu">
+    <div class="menu-item">Job Notifications</div>
+  </div>
+
+  <!-- AI Career Coach submenu -->
+  <div class="menu-item toggle-submenu">
+    <span class="material-icons">psychology</span> AI Career Coach
+    <span class="arrow material-icons">expand_more</span>
+  </div>
+  <div class="submenu">
+    <div class="menu-item">Build Resume</div>
+  </div>
+
+  <!-- AI Course LMS submenu -->
+  <div class="menu-item toggle-submenu">
+    <span class="material-icons">menu_book</span> AI Course LMS
+    <span class="arrow material-icons">expand_more</span>
+  </div>
+  <div class="submenu">
+    <div class="menu-item">Dashboard</div>
+  </div>
+</aside>
+
+<div class="wrap">
+
+  <div class="user-card">
+    <div class="name">Ali Khan</div>
+    <div class="internship">Frontend Developer</div>
+    <div class="tagline">Empowering students through practical learning</div>
+  </div>
+
+  <main class="grid">
+
+    <section class="col-8">
+      <div class="card">
+        <div style="font-weight:700;margin-bottom:10px">Workload (hours / week)</div>
+        <div class="bars">
+          <div class="bar" style="height:50%">50</div>
+          <div class="bar" style="height:70%">70</div>
+          <div class="bar" style="height:60%">60</div>
+          <div class="bar" style="height:80%">80</div>
+          <div class="bar" style="height:65%">65</div>
+          <div class="bar" style="height:75%">75</div>
+          <div class="bar" style="height:55%">55</div>
+          <div class="bar" style="height:70%">70</div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="col-4">
+      <div class="card" style="text-align:center">
+        <div style="font-weight:700">Program Progress</div>
+        <div style="margin-top:12px;display:flex;justify-content:center">
+          <div class="donut" style="--p:67%">67%</div>
+        </div>
+      </div>
+    </aside>
+
+    <section class="col-8">
+      <div class="card">
+        <div style="font-weight:700;margin-bottom:8px">Your Assignments</div>
+        <table>
+          <thead><tr><th>Task id</th><th>Project Name</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody>
+            <tr><td>TSK-002-20</td><td>Website Redesign</td><td>Unlocked</td><td><button style="background:var(--accent-2);color:white;border-radius:6px;border:none;padding:4px 8px;">Submit</button></td></tr>
+            <tr><td>TSK-052-20</td><td>API Integration</td><td>Locked</td><td><button style="background:var(--accent-2);color:white;border-radius:6px;border:none;padding:4px 8px;">Submit</button></td></tr>
+            <tr><td>TSK-102-20</td><td>Testing Module</td><td>Unlocked</td><td><button style="background:var(--accent-2);color:white;border-radius:6px;border:none;padding:4px 8px;">Submit</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <aside class="col-4">
+      <div class="card">
+        <div style="font-weight:700">Upcoming Deadlines</div>
+        <table style="margin-top:8px">
+          <tbody>
+            <tr><td>Mock Interviews</td><td style="text-align:right">2025-10-28</td></tr>
+            <tr><td>Project Submission</td><td style="text-align:right">2025-11-02</td></tr>
+            <tr><td>Final Review</td><td style="text-align:right">2025-11-10</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </aside>
+
+  </main>
+</div>
+
+<script>
+const sidebar = document.getElementById("sidebar");
+const wrap = document.querySelector(".wrap");
+
+// Toggle sidebar collapse
+document.getElementById("toggleSidebar").onclick = function(){
+  sidebar.classList.toggle("collapsed");
+  wrap.classList.toggle("collapsed");
+};
+
+// Toggle dark mode
+document.getElementById("toggleTheme").onclick = function(){
+  document.body.classList.toggle("dark-mode");
+  this.textContent = document.body.classList.contains("dark-mode") ? "light_mode" : "dark_mode";
+};
+
+// Toggle submenus
+document.querySelectorAll('.toggle-submenu').forEach(item => {
+  item.addEventListener('click', () => {
+    item.classList.toggle('open');
+  });
+});
+</script>
+
+</body>
+</html>
